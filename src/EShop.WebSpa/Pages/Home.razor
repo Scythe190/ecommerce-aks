@@ -1,0 +1,77 @@
+@page "/"
+
+<PageTitle>eShop - Home</PageTitle>
+
+<div class="text-center py-5">
+    <h1 class="display-4 fw-bold">Welcome to <span class="text-primary">e</span>Shop</h1>
+    <p class="lead text-muted">Enterprise E-Commerce on Azure Kubernetes Service</p>
+    <div class="mt-4">
+        <a href="catalog" class="btn btn-primary btn-lg me-2">Browse Catalog</a>
+        <button class="btn btn-outline-secondary btn-lg" @onclick="SeedData" disabled="@_seeding">
+            @if (_seeding)
+            {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+            }
+            Seed Demo Data
+        </button>
+    </div>
+    @if (_seeded)
+    {
+        <div class="alert alert-success mt-3 d-inline-block">Demo data seeded successfully!</div>
+    }
+</div>
+
+<div class="row g-4 mt-4">
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">7 Microservices</h5>
+                <p class="card-text text-muted">.NET 10, minimal APIs, event-driven</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">AKS</h5>
+                <p class="card-text text-muted">Helm, KEDA, HPA, Network Policies</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">Polyglot Data</h5>
+                <p class="card-text text-muted">Cosmos DB, Azure SQL, Redis</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">GitOps</h5>
+                <p class="card-text text-muted">Flux, Bicep IaC, GitHub Actions</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Inject] private CatalogApiClient CatalogApi { get; set; } = default!;
+    private bool _seeding;
+    private bool _seeded;
+
+    private async Task SeedData()
+    {
+        _seeding = true;
+        try
+        {
+            await CatalogApi.SeedAsync();
+            _seeded = true;
+        }
+        finally
+        {
+            _seeding = false;
+        }
+    }
+}

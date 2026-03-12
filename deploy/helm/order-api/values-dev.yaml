@@ -1,0 +1,24 @@
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 3
+  keda:
+    topicName: order-placed
+    subscriptionName: order-processor
+    serviceBusNamespace: eshop-dev-sb
+    messageCount: "10"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Development
+  - name: ConnectionStrings__OrdersDb
+    value: ""
+  - name: ServiceBus__ConnectionString
+    value: ""

@@ -1,0 +1,20 @@
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPU: 80
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Development
+  - name: CosmosDb__Endpoint
+    value: ""
+  - name: Redis__ConnectionString
+    value: ""

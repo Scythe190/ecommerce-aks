@@ -1,0 +1,39 @@
+image:
+  repository: eshopacr.azurecr.io/order-api
+  tag: latest
+
+service:
+  port: 8080
+
+autoscaling:
+  enabled: true
+  type: keda
+  minReplicas: 1
+  maxReplicas: 10
+  keda:
+    topicName: order-placed
+    subscriptionName: order-processor
+    serviceBusNamespace: eshop-dev-sb
+    messageCount: "5"
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: ConnectionStrings__OrdersDb
+    value: ""
+  - name: ServiceBus__ConnectionString
+    value: ""
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+networkPolicy:
+  enabled: true
+  allowIngress: true
+  allowIngressController: true
+  allowFrom: []

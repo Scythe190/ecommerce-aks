@@ -1,0 +1,40 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: eshop
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/Scythe190/ecommerce-aks
+  ref:
+    branch: main
+  secretRef:
+    name: flux-git-auth
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infrastructure
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: eshop
+  path: ./deploy/k8s/infrastructure
+  prune: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: releases-dev
+  namespace: flux-system
+spec:
+  interval: 5m
+  dependsOn:
+    - name: infrastructure
+  sourceRef:
+    kind: GitRepository
+    name: eshop
+  path: ./deploy/k8s/releases/dev
+  prune: true

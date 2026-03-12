@@ -1,0 +1,108 @@
+@page "/checkout"
+@using EShop.Contracts.DTOs
+@using EShop.WebSpa.Services
+
+<PageTitle>Checkout</PageTitle>
+
+<h2>Checkout</h2>
+
+@if (_orderPlaced)
+{
+    <div class="alert alert-success">
+        <h4>Order placed successfully!</h4>
+        <p>Order ID: <a href="order/@_placedOrder?.Id">@_placedOrder?.Id</a></p>
+        <p>Total: $@_placedOrder?.TotalAmount.ToString("F2")</p>
+        <a href="catalog" class="btn btn-primary mt-2">Continue Shopping</a>
+    </div>
+}
+else
+{
+    @if (_cart is null || !_cart.Items.Any())
+    {
+        <div class="alert alert-info">Your cart is empty. <a href="catalog">Browse products</a></div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0">Order Summary</h5></div>
+                    <div class="card-body">
+                        @foreach (var item in _cart.Items)
+                        {
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>@item.ProductName x @item.Quantity</span>
+                                <span>$@((item.UnitPrice * item.Quantity).ToString("F2"))</span>
+                            </div>
+                        }
+                        <hr />
+                        <div class="d-flex justify-content-between fw-bold">
+                            <span>Total</span>
+                            <span>$@_cart.TotalPrice.ToString("F2")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0">Your Details</h5></div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" @bind="_email" placeholder="you@example.com" />
+                        </div>
+                        <button class="btn btn-primary w-100" @onclick="PlaceOrder" disabled="@(_processing || string.IsNullOrEmpty(_email))">
+                            @if (_processing)
+                            {
+                                <span class="spinner-border spinner-border-sm me-1"></span>
+                            }
+                            Place Order
+                        </button>
+                        @if (_error is not null)
+                        {
+                            <div class="alert alert-danger mt-2">@_error</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Inject] private CartApiClient CartApi { get; set; } = default!;
+    [Inject] private CartState CartState { get; set; } = default!;
+
+    private CartDto? _cart;
+    private string _email = string.Empty;
+    private bool _processing;
+    private bool _orderPlaced;
+    private OrderDto? _placedOrder;
+    private string? _error;
+    private string _buyerId = "demo-user";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _cart = await CartApi.GetCartAsync(_buyerId);
+    }
+
+    private async Task PlaceOrder()
+    {
+        _processing = true;
+        _error = null;
+        try
+        {
+            _placedOrder = await CartApi.CheckoutAsync(_buyerId, _email);
+            _orderPlaced = true;
+            CartState.SetCount(0);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to place order: {ex.Message}";
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+}

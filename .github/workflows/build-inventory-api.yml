@@ -1,0 +1,22 @@
+name: Build Inventory API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/EShop.InventoryApi/**'
+      - 'src/EShop.Contracts/**'
+      - 'src/EShop.ServiceDefaults/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/EShop.InventoryApi/**'
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-service.yml
+    with:
+      service-name: inventory-api
+      dockerfile-path: src/EShop.InventoryApi/Dockerfile
+      context-path: src/EShop.InventoryApi
+    secrets: inherit

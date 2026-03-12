@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EShop.CartApi/EShop.CartApi.csproj" />
+    <Project Path="src/EShop.CatalogApi/EShop.CatalogApi.csproj" />
+    <Project Path="src/EShop.Contracts/EShop.Contracts.csproj" />
+    <Project Path="src/EShop.InventoryApi/EShop.InventoryApi.csproj" />
+    <Project Path="src/EShop.NotificationWorker/EShop.NotificationWorker.csproj" />
+    <Project Path="src/EShop.OrderApi/EShop.OrderApi.csproj" />
+    <Project Path="src/EShop.PaymentApi/EShop.PaymentApi.csproj" />
+    <Project Path="src/EShop.ServiceDefaults/EShop.ServiceDefaults.csproj" />
+    <Project Path="src/EShop.WebSpa/EShop.WebSpa.csproj" />
+  </Folder>
+</Solution>

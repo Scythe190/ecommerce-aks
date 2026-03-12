@@ -1,0 +1,22 @@
+name: Build Order API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/EShop.OrderApi/**'
+      - 'src/EShop.Contracts/**'
+      - 'src/EShop.ServiceDefaults/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/EShop.OrderApi/**'
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-service.yml
+    with:
+      service-name: order-api
+      dockerfile-path: src/EShop.OrderApi/Dockerfile
+      context-path: src/EShop.OrderApi
+    secrets: inherit

@@ -1,0 +1,22 @@
+autoscaling:
+  minReplicas: 0
+  maxReplicas: 2
+  keda:
+    topicName: payment-completed
+    subscriptionName: notification-handler
+    serviceBusNamespace: eshop-dev-sb
+    messageCount: "10"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+env:
+  - name: DOTNET_ENVIRONMENT
+    value: Development
+  - name: ServiceBus__ConnectionString
+    value: ""

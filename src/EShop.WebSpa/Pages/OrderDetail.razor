@@ -1,0 +1,111 @@
+@page "/order/{Id:guid}"
+@using EShop.Contracts.DTOs
+@using EShop.WebSpa.Services
+
+<PageTitle>Order Details</PageTitle>
+
+@if (_loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else if (_order is null)
+{
+    <div class="alert alert-warning">Order not found.</div>
+}
+else
+{
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="orders">Orders</a></li>
+            <li class="breadcrumb-item active">@_order.Id.ToString()[..8]...</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between">
+                    <h5 class="mb-0">Order Details</h5>
+                    <span class="badge @GetStatusBadge(_order.Status) fs-6">@_order.Status</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Order ID:</strong> @_order.Id</p>
+                    <p><strong>Email:</strong> @_order.CustomerEmail</p>
+                    <p><strong>Date:</strong> @_order.CreatedAt.ToString("g")</p>
+
+                    <table class="table mt-3">
+                        <thead>
+                            <tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in _order.Items)
+                            {
+                                <tr>
+                                    <td>@item.ProductName</td>
+                                    <td>$@item.UnitPrice.ToString("F2")</td>
+                                    <td>@item.Quantity</td>
+                                    <td>$@((item.UnitPrice * item.Quantity).ToString("F2"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <div class="text-end fw-bold fs-5">Total: $@_order.TotalAmount.ToString("F2")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header"><h5 class="mb-0">Payment</h5></div>
+                <div class="card-body">
+                    @if (_payment is not null)
+                    {
+                        <p><strong>Status:</strong> <span class="badge @GetPaymentBadge(_payment.Status)">@_payment.Status</span></p>
+                        <p><strong>Amount:</strong> $@_payment.Amount.ToString("F2")</p>
+                        @if (_payment.ProcessedAt.HasValue)
+                        {
+                            <p><strong>Processed:</strong> @_payment.ProcessedAt.Value.ToString("g")</p>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">Payment information not available yet.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [Inject] private OrderApiClient OrderApi { get; set; } = default!;
+
+    private OrderDto? _order;
+    private PaymentDto? _payment;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _order = await OrderApi.GetOrderAsync(Id);
+        if (_order is not null)
+            _payment = await OrderApi.GetPaymentAsync(Id);
+        _loading = false;
+    }
+
+    private string GetStatusBadge(string status) => status switch
+    {
+        "Pending" => "bg-warning text-dark",
+        "Paid" => "bg-success",
+        "Shipped" => "bg-info",
+        "Cancelled" => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    private string GetPaymentBadge(string status) => status switch
+    {
+        "Completed" => "bg-success",
+        "Failed" => "bg-danger",
+        "Pending" => "bg-warning text-dark",
+        _ => "bg-secondary"
+    };
+}

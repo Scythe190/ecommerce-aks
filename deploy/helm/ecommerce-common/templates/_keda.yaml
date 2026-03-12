@@ -1,0 +1,22 @@
+{{- define "ecommerce-common.keda" -}}
+{{- if and .Values.autoscaling.enabled (eq .Values.autoscaling.type "keda") }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  scaleTargetRef:
+    name: {{ .Release.Name }}
+  minReplicaCount: {{ .Values.autoscaling.minReplicas }}
+  maxReplicaCount: {{ .Values.autoscaling.maxReplicas }}
+  triggers:
+    - type: azure-servicebus
+      metadata:
+        topicName: {{ .Values.autoscaling.keda.topicName }}
+        subscriptionName: {{ .Values.autoscaling.keda.subscriptionName }}
+        namespace: {{ .Values.autoscaling.keda.serviceBusNamespace }}
+        messageCount: "{{ .Values.autoscaling.keda.messageCount | default 5 }}"
+      authenticationRef:
+        name: {{ .Release.Name }}-trigger-auth
+{{- end }}
+{{- end -}}

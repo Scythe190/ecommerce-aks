@@ -1,0 +1,30 @@
+image:
+  repository: eshopacr.azurecr.io/web-spa
+  tag: latest
+
+service:
+  port: 80
+
+replicaCount: 2
+
+autoscaling:
+  enabled: false
+
+healthCheck:
+  enabled: true
+  livenessPath: /
+  readinessPath: /
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+networkPolicy:
+  enabled: true
+  allowIngress: true
+  allowIngressController: true
+  allowFrom: []

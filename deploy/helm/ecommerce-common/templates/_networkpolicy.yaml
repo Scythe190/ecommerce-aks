@@ -1,0 +1,33 @@
+{{- define "ecommerce-common.networkpolicy" -}}
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  podSelector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    {{- if .Values.networkPolicy.allowIngress }}
+    - from:
+        {{- range .Values.networkPolicy.allowFrom }}
+        - podSelector:
+            matchLabels:
+              app: {{ . }}
+        {{- end }}
+        {{- if .Values.networkPolicy.allowIngressController }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress
+        {{- end }}
+      ports:
+        - port: {{ .Values.service.port }}
+    {{- end }}
+  egress:
+    - {} # Allow all egress (Azure services, DNS, etc.)
+{{- end }}
+{{- end -}}

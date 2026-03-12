@@ -1,0 +1,6 @@
+@EShop.CartApi_HostAddress = http://localhost:5268
+
+GET {{EShop.CartApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

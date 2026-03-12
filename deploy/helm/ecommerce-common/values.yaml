@@ -1,0 +1,45 @@
+replicaCount: 2
+
+image:
+  repository: ""
+  tag: "latest"
+
+service:
+  port: 8080
+
+env: []
+envFromSecret: []
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+healthCheck:
+  enabled: true
+  livenessPath: /alive
+  readinessPath: /health
+
+autoscaling:
+  enabled: false
+  type: hpa
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPU: 70
+  keda:
+    topicName: ""
+    subscriptionName: ""
+    serviceBusNamespace: ""
+    messageCount: "5"
+
+workloadIdentity:
+  clientId: ""
+
+networkPolicy:
+  enabled: true
+  allowIngress: true
+  allowIngressController: true
+  allowFrom: []

@@ -1,0 +1,90 @@
+@page "/catalog"
+@using EShop.Contracts.DTOs
+@using EShop.WebSpa.Services
+
+<PageTitle>Catalog</PageTitle>
+
+<h2>Product Catalog</h2>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <select class="form-select" @onchange="OnCategoryChanged">
+            <option value="">All Categories</option>
+            @if (_categories is not null)
+            {
+                @foreach (var cat in _categories)
+                {
+                    <option value="@cat.Id">@cat.Name</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <input class="form-control" placeholder="Search products..." @bind="_search" @bind:event="oninput" @onkeyup="OnSearch" />
+    </div>
+</div>
+
+@if (_loading)
+{
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary"></div>
+    </div>
+}
+else if (_products is null || !_products.Any())
+{
+    <div class="alert alert-info">No products found. Try seeding demo data from the home page.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+        @foreach (var product in _products)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover;" />
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title">@product.Name</h6>
+                        <p class="text-muted small mb-1">@product.CategoryName</p>
+                        <p class="fw-bold text-primary mt-auto">$@product.Price.ToString("F2")</p>
+                        <a href="product/@product.Id" class="btn btn-outline-primary btn-sm">View Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Inject] private CatalogApiClient CatalogApi { get; set; } = default!;
+
+    private List<ProductDto>? _products;
+    private List<CategoryInfo>? _categories;
+    private string? _selectedCategory;
+    private string? _search;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _categories = await CatalogApi.GetCategoriesAsync();
+        await LoadProducts();
+    }
+
+    private async Task LoadProducts()
+    {
+        _loading = true;
+        var result = await CatalogApi.GetProductsAsync(_selectedCategory, _search);
+        _products = result?.Products;
+        _loading = false;
+    }
+
+    private async Task OnCategoryChanged(ChangeEventArgs e)
+    {
+        _selectedCategory = e.Value?.ToString();
+        await LoadProducts();
+    }
+
+    private async Task OnSearch()
+    {
+        await LoadProducts();
+    }
+}

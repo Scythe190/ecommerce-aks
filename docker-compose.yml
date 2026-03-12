@@ -1,0 +1,121 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/azure-sql-edge:latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong!Passw0rd"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "YourStrong!Passw0rd" -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  catalog-api:
+    build:
+      context: .
+      dockerfile: src/EShop.CatalogApi/Dockerfile
+    ports:
+      - "5001:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      CosmosDb__UseInMemory: "true"
+      Redis__ConnectionString: "redis:6379"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  cart-api:
+    build:
+      context: .
+      dockerfile: src/EShop.CartApi/Dockerfile
+    ports:
+      - "5002:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Redis__ConnectionString: "redis:6379"
+      Services__OrderApi: "http://order-api:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  order-api:
+    build:
+      context: .
+      dockerfile: src/EShop.OrderApi/Dockerfile
+    ports:
+      - "5003:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__OrdersDb: "Server=sqlserver,1433;Database=eshop-orders;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=true"
+      ServiceBus__UseInMemory: "true"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  payment-api:
+    build:
+      context: .
+      dockerfile: src/EShop.PaymentApi/Dockerfile
+    ports:
+      - "5004:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__OrdersDb: "Server=sqlserver,1433;Database=eshop-orders;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=true"
+      ServiceBus__UseInMemory: "true"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  inventory-api:
+    build:
+      context: .
+      dockerfile: src/EShop.InventoryApi/Dockerfile
+    ports:
+      - "5005:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__InventoryDb: "Server=sqlserver,1433;Database=eshop-inventory;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=true"
+      ServiceBus__UseInMemory: "true"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  notification-worker:
+    build:
+      context: .
+      dockerfile: src/EShop.NotificationWorker/Dockerfile
+    environment:
+      ServiceBus__UseInMemory: "true"
+
+  web-spa:
+    build:
+      context: .
+      dockerfile: src/EShop.WebSpa/Dockerfile
+    ports:
+      - "5000:80"
+    volumes:
+      - ./deploy/docker/nginx-compose.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - catalog-api
+      - cart-api
+      - order-api
+      - payment-api
+      - inventory-api
+
+volumes:
+  sqldata:

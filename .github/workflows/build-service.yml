@@ -1,0 +1,73 @@
+name: Build and Push Service
+
+on:
+  workflow_call:
+    inputs:
+      service-name:
+        required: true
+        type: string
+      dockerfile-path:
+        required: true
+        type: string
+      context-path:
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: write
+
+env:
+  ACR_NAME: eshopacr
+  ACR_LOGIN_SERVER: eshopacr.azurecr.io
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore ${{ inputs.context-path }}
+
+      - name: Build
+        run: dotnet build ${{ inputs.context-path }} --no-restore -c Release
+
+      - name: Test
+        run: dotnet test ${{ inputs.context-path }} --no-build -c Release --verbosity normal
+        continue-on-error: true
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: ACR Login
+        run: az acr login --name ${{ env.ACR_NAME }}
+
+      - name: Build and Push Docker Image
+        run: |
+          IMAGE_TAG=${{ github.sha }}
+          docker build -t ${{ env.ACR_LOGIN_SERVER }}/${{ inputs.service-name }}:${IMAGE_TAG} \
+                       -t ${{ env.ACR_LOGIN_SERVER }}/${{ inputs.service-name }}:latest \
+                       -f ${{ inputs.dockerfile-path }} \
+                       .
+          docker push ${{ env.ACR_LOGIN_SERVER }}/${{ inputs.service-name }}:${IMAGE_TAG}
+          docker push ${{ env.ACR_LOGIN_SERVER }}/${{ inputs.service-name }}:latest
+
+      - name: Update Helm Values
+        run: |
+          IMAGE_TAG=${{ github.sha }}
+          sed -i "s|tag:.*|tag: ${IMAGE_TAG}|" deploy/helm/${{ inputs.service-name }}/values-dev.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add deploy/helm/${{ inputs.service-name }}/values-dev.yaml
+          git commit -m "ci: update ${{ inputs.service-name }} image tag to ${IMAGE_TAG}" || true
+          git push || true

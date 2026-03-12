@@ -1,0 +1,83 @@
+@page "/orders"
+@using EShop.Contracts.DTOs
+@using EShop.WebSpa.Services
+
+<PageTitle>Order History</PageTitle>
+
+<h2>Order History</h2>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <div class="input-group">
+            <input class="form-control" placeholder="Enter your email" @bind="_email" />
+            <button class="btn btn-primary" @onclick="SearchOrders">Search</button>
+        </div>
+    </div>
+</div>
+
+@if (_loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else if (_orders is not null)
+{
+    @if (!_orders.Any())
+    {
+        <div class="alert alert-info">No orders found for this email.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in _orders)
+                    {
+                        <tr>
+                            <td><code>@order.Id.ToString()[..8]...</code></td>
+                            <td>@order.CreatedAt.ToString("g")</td>
+                            <td>
+                                <span class="badge @GetStatusBadge(order.Status)">@order.Status</span>
+                            </td>
+                            <td>$@order.TotalAmount.ToString("F2")</td>
+                            <td><a href="order/@order.Id" class="btn btn-sm btn-outline-primary">Details</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    [Inject] private OrderApiClient OrderApi { get; set; } = default!;
+
+    private List<OrderDto>? _orders;
+    private string _email = string.Empty;
+    private bool _loading;
+
+    private async Task SearchOrders()
+    {
+        if (string.IsNullOrEmpty(_email)) return;
+        _loading = true;
+        _orders = await OrderApi.GetOrdersAsync(_email);
+        _loading = false;
+    }
+
+    private string GetStatusBadge(string status) => status switch
+    {
+        "Pending" => "bg-warning text-dark",
+        "Paid" => "bg-success",
+        "Shipped" => "bg-info",
+        "Cancelled" => "bg-danger",
+        _ => "bg-secondary"
+    };
+}

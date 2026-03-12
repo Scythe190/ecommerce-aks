@@ -1,0 +1,5 @@
+apiVersion: v2
+name: ecommerce-common
+description: Shared templates for EShop microservices
+type: library
+version: 0.1.0

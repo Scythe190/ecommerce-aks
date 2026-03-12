@@ -1,0 +1,22 @@
+name: Build Payment API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/EShop.PaymentApi/**'
+      - 'src/EShop.Contracts/**'
+      - 'src/EShop.ServiceDefaults/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/EShop.PaymentApi/**'
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-service.yml
+    with:
+      service-name: payment-api
+      dockerfile-path: src/EShop.PaymentApi/Dockerfile
+      context-path: src/EShop.PaymentApi
+    secrets: inherit

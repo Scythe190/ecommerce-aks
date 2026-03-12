@@ -1,0 +1,85 @@
+@page "/product/{Id}"
+@using EShop.Contracts.DTOs
+@using EShop.WebSpa.Services
+
+<PageTitle>Product Details</PageTitle>
+
+@if (_loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else if (_product is null)
+{
+    <div class="alert alert-warning">Product not found.</div>
+}
+else
+{
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="catalog">Catalog</a></li>
+            <li class="breadcrumb-item active">@_product.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-5">
+            <img src="@_product.ImageUrl" class="img-fluid rounded" alt="@_product.Name" />
+        </div>
+        <div class="col-md-7">
+            <h2>@_product.Name</h2>
+            <span class="badge bg-secondary mb-2">@_product.CategoryName</span>
+            <p class="text-muted">@_product.Description</p>
+            <h3 class="text-primary">$@_product.Price.ToString("F2")</h3>
+            <p class="text-muted">In stock: @_product.StockQuantity</p>
+
+            <div class="d-flex align-items-center gap-2 mt-3">
+                <input type="number" class="form-control" style="width: 80px;" min="1" @bind="_quantity" />
+                <button class="btn btn-primary" @onclick="AddToCart" disabled="@_adding">
+                    @if (_adding)
+                    {
+                        <span class="spinner-border spinner-border-sm me-1"></span>
+                    }
+                    Add to Cart
+                </button>
+            </div>
+
+            @if (_added)
+            {
+                <div class="alert alert-success mt-2">Added to cart!</div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = string.Empty;
+    [Inject] private CatalogApiClient CatalogApi { get; set; } = default!;
+    [Inject] private CartApiClient CartApi { get; set; } = default!;
+    [Inject] private CartState CartState { get; set; } = default!;
+
+    private ProductDto? _product;
+    private bool _loading = true;
+    private bool _adding;
+    private bool _added;
+    private int _quantity = 1;
+    private string _buyerId = "demo-user";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _product = await CatalogApi.GetProductAsync(Id);
+        _loading = false;
+    }
+
+    private async Task AddToCart()
+    {
+        if (_product is null) return;
+        _adding = true;
+        _added = false;
+        var item = new AddCartItemDto(_product.Id, _product.Name, _product.Price, _quantity);
+        var cart = await CartApi.AddItemAsync(_buyerId, item);
+        if (cart is not null)
+            CartState.SetCount(cart.Items.Sum(i => i.Quantity));
+        _adding = false;
+        _added = true;
+    }
+}

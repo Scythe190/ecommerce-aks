@@ -1,0 +1,25 @@
+services:
+  catalog-api:
+    environment:
+      Logging__LogLevel__Default: Information
+      Logging__LogLevel__Microsoft.AspNetCore: Information
+
+  cart-api:
+    environment:
+      Logging__LogLevel__Default: Information
+
+  order-api:
+    environment:
+      Logging__LogLevel__Default: Information
+
+  payment-api:
+    environment:
+      Logging__LogLevel__Default: Information
+
+  inventory-api:
+    environment:
+      Logging__LogLevel__Default: Information
+
+  notification-worker:
+    environment:
+      Logging__LogLevel__Default: Information

@@ -1,0 +1,31 @@
+image:
+  repository: eshopacr.azurecr.io/payment-api
+  tag: latest
+
+service:
+  port: 8080
+
+replicaCount: 2
+
+autoscaling:
+  enabled: false
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: ServiceBus__ConnectionString
+    value: ""
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+networkPolicy:
+  enabled: true
+  allowIngress: true
+  allowIngressController: true
+  allowFrom: []

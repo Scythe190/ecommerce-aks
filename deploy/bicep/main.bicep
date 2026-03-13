@@ -133,6 +133,7 @@ module keyvault 'modules/keyvault.bicep' = {
     prefix: prefix
     environment: environment
     sqlOrdersConnectionString: sql.outputs.ordersConnectionString
+    sqlPaymentsConnectionString: sql.outputs.paymentsConnectionString
     sqlInventoryConnectionString: sql.outputs.inventoryConnectionString
     redisConnectionString: redis.outputs.redisConnectionString
     cosmosEndpoint: cosmosdb.outputs.cosmosAccountEndpoint

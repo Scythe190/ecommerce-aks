@@ -18,8 +18,8 @@ permissions:
   contents: write
 
 env:
-  ACR_NAME: eshopacr
-  ACR_LOGIN_SERVER: eshopacr.azurecr.io
+  ACR_NAME: eshopdevacr
+  ACR_LOGIN_SERVER: eshopdevacr.azurecr.io
 
 jobs:
   build:
@@ -57,10 +57,12 @@ jobs:
           IMAGE_TAG=${{ github.sha }}
           docker build -t ${{ env.ACR_LOGIN_SERVER }}/${{ inputs.service-name }}:${IMAGE_TAG} \
                        -t ${{ env.ACR_LOGIN_SERVER }}/${{ inputs.service-name }}:latest \
+                       -t ${{ env.ACR_LOGIN_SERVER }}/${{ inputs.service-name }}:dev-latest \
                        -f ${{ inputs.dockerfile-path }} \
                        .
           docker push ${{ env.ACR_LOGIN_SERVER }}/${{ inputs.service-name }}:${IMAGE_TAG}
           docker push ${{ env.ACR_LOGIN_SERVER }}/${{ inputs.service-name }}:latest
+          docker push ${{ env.ACR_LOGIN_SERVER }}/${{ inputs.service-name }}:dev-latest
 
       - name: Update Helm Values
         run: |

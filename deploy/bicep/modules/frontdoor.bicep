@@ -26,14 +26,8 @@ resource wafPolicy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@20
       requestBodyCheck: 'Enabled'
       enabledState: 'Enabled'
     }
-    managedRules: {
-      managedRuleSets: [
-        {
-          ruleSetType: 'Microsoft_DefaultRuleSet'
-          ruleSetVersion: '2.1'
-          ruleSetAction: 'Block'
-        }
-      ]
+    customRules: {
+      rules: []
     }
   }
 }

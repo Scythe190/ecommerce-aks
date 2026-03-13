@@ -11,5 +11,7 @@ resources:
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Development
+  - name: ConnectionStrings__OrdersDb
+    value: ""
   - name: ServiceBus__ConnectionString
     value: ""

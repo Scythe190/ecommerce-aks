@@ -59,9 +59,7 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2024-01-01' = {
         mode: 'System'
         vnetSubnetID: vnetSubnetId
         availabilityZones: [
-          '1'
           '2'
-          '3'
         ]
       }
       {
@@ -79,9 +77,7 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2024-01-01' = {
           workload: 'apps'
         }
         availabilityZones: [
-          '1'
           '2'
-          '3'
         ]
       }
     ]

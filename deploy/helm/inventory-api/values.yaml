@@ -1,5 +1,5 @@
 image:
-  repository: eshopacr.azurecr.io/inventory-api
+  repository: eshopdevacr.azurecr.io/inventory-api
   tag: latest
 
 service:
@@ -11,8 +11,8 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   keda:
-    topicName: inventory-update
-    subscriptionName: inventory-processor
+    topicName: payment-completed
+    subscriptionName: inventory-handler
     serviceBusNamespace: eshop-dev-sb
     messageCount: "5"
 

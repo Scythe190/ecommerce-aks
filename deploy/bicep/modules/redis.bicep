@@ -7,7 +7,8 @@ param prefix string
 @description('Environment name')
 param environment string
 
-var redisName = '${prefix}-${environment}-redis'
+var suffix = uniqueString(resourceGroup().id)
+var redisName = '${prefix}-${environment}-redis-${suffix}'
 
 resource redis 'Microsoft.Cache/redis@2023-08-01' = {
   name: redisName

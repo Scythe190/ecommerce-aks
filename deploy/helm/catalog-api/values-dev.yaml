@@ -16,5 +16,7 @@ env:
     value: Development
   - name: CosmosDb__Endpoint
     value: ""
+  - name: CosmosDb__Key
+    value: ""
   - name: Redis__ConnectionString
     value: ""

@@ -1,5 +1,5 @@
 image:
-  repository: eshopacr.azurecr.io/order-api
+  repository: eshopdevacr.azurecr.io/order-api
   tag: latest
 
 service:
@@ -7,14 +7,10 @@ service:
 
 autoscaling:
   enabled: true
-  type: keda
-  minReplicas: 1
+  type: hpa
+  minReplicas: 2
   maxReplicas: 10
-  keda:
-    topicName: order-placed
-    subscriptionName: order-processor
-    serviceBusNamespace: eshop-dev-sb
-    messageCount: "5"
+  targetCPU: 70
 
 env:
   - name: ASPNETCORE_ENVIRONMENT

@@ -1,5 +1,5 @@
 image:
-  repository: eshopacr.azurecr.io/web-spa
+  repository: eshopdevacr.azurecr.io/web-spa
   tag: latest
 
 service:

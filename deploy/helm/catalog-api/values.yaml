@@ -1,5 +1,5 @@
 image:
-  repository: eshopacr.azurecr.io/catalog-api
+  repository: eshopdevacr.azurecr.io/catalog-api
   tag: latest
 
 service:
@@ -16,6 +16,8 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: CosmosDb__Endpoint
+    value: ""
+  - name: CosmosDb__Key
     value: ""
   - name: Redis__ConnectionString
     value: ""

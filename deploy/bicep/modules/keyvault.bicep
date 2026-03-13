@@ -14,6 +14,10 @@ param tenantId string = subscription().tenantId
 @secure()
 param sqlOrdersConnectionString string
 
+@description('SQL payments database connection string')
+@secure()
+param sqlPaymentsConnectionString string
+
 @description('SQL inventory database connection string')
 @secure()
 param sqlInventoryConnectionString string
@@ -53,6 +57,14 @@ resource sqlOrdersSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
   name: 'sql-orders-connection-string'
   properties: {
     value: sqlOrdersConnectionString
+  }
+}
+
+resource sqlPaymentsSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
+  parent: keyVault
+  name: 'sql-payments-connection-string'
+  properties: {
+    value: sqlPaymentsConnectionString
   }
 }
 

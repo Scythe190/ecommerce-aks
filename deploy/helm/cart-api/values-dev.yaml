@@ -16,3 +16,5 @@ env:
     value: Development
   - name: Redis__ConnectionString
     value: ""
+  - name: Services__OrderApi
+    value: "http://order-api:8080"

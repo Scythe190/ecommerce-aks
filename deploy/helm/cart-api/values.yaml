@@ -1,5 +1,5 @@
 image:
-  repository: eshopacr.azurecr.io/cart-api
+  repository: eshopdevacr.azurecr.io/cart-api
   tag: latest
 
 service:
@@ -17,6 +17,8 @@ env:
     value: Production
   - name: Redis__ConnectionString
     value: ""
+  - name: Services__OrderApi
+    value: "http://order-api:8080"
 
 resources:
   requests:

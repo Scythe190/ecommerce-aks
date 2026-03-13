@@ -2,19 +2,20 @@ using Microsoft.EntityFrameworkCore;
 using EShop.OrderApi.Data;
 using EShop.OrderApi.Models;
 using EShop.Contracts.Events;
+using EShop.Contracts.Messaging;
 
 namespace EShop.OrderApi.Services;
 
 public class OrderService
 {
     private readonly OrderDbContext _db;
-    private readonly ServiceBusPublisher _publisher;
+    private readonly IMessageBus _messageBus;
     private readonly ILogger<OrderService> _logger;
 
-    public OrderService(OrderDbContext db, ServiceBusPublisher publisher, ILogger<OrderService> logger)
+    public OrderService(OrderDbContext db, IMessageBus messageBus, ILogger<OrderService> logger)
     {
         _db = db;
-        _publisher = publisher;
+        _messageBus = messageBus;
         _logger = logger;
     }
 
@@ -39,7 +40,7 @@ public class OrderService
             order.Items.Select(i => new OrderPlacedItem(i.ProductId, i.ProductName, i.UnitPrice, i.Quantity)).ToList(),
             order.CreatedAt);
 
-        await _publisher.PublishAsync("order-placed", orderEvent);
+        await _messageBus.PublishAsync("order-placed", orderEvent);
         _logger.LogInformation("OrderPlaced event published for order {OrderId}", order.Id);
 
         return order;

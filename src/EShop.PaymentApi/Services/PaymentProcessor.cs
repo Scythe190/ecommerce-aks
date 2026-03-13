@@ -1,21 +1,20 @@
-using Azure.Messaging.ServiceBus;
-using System.Text.Json;
 using EShop.PaymentApi.Data;
 using EShop.PaymentApi.Models;
 using EShop.Contracts.Events;
+using EShop.Contracts.Messaging;
 
 namespace EShop.PaymentApi.Services;
 
 public class PaymentProcessor
 {
     private readonly IServiceScopeFactory _scopeFactory;
-    private readonly ServiceBusClient _serviceBusClient;
+    private readonly IMessageBus _messageBus;
     private readonly ILogger<PaymentProcessor> _logger;
 
-    public PaymentProcessor(IServiceScopeFactory scopeFactory, ServiceBusClient serviceBusClient, ILogger<PaymentProcessor> logger)
+    public PaymentProcessor(IServiceScopeFactory scopeFactory, IMessageBus messageBus, ILogger<PaymentProcessor> logger)
     {
         _scopeFactory = scopeFactory;
-        _serviceBusClient = serviceBusClient;
+        _messageBus = messageBus;
         _logger = logger;
     }
 
@@ -49,14 +48,7 @@ public class PaymentProcessor
             _logger.LogInformation("Payment {PaymentId} completed for order {OrderId}", payment.Id, orderEvent.OrderId);
 
             var completedEvent = new PaymentCompleted(orderEvent.OrderId, payment.Id, payment.Amount, payment.ProcessedAt.Value);
-            var sender = _serviceBusClient.CreateSender("payment-completed");
-            var message = new ServiceBusMessage(JsonSerializer.Serialize(completedEvent))
-            {
-                ContentType = "application/json",
-                Subject = nameof(PaymentCompleted)
-            };
-            await sender.SendMessageAsync(message);
-            await sender.DisposeAsync();
+            await _messageBus.PublishAsync("payment-completed", completedEvent);
 
             _logger.LogInformation("PaymentCompleted event published for order {OrderId}", orderEvent.OrderId);
         }

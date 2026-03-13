@@ -15,8 +15,7 @@ builder.Services.AddStackExchangeRedisCache(options =>
 builder.Services.AddSingleton<CartService>();
 builder.Services.AddHttpClient();
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddOpenApi();
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
@@ -24,8 +23,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-app.UseSwagger();
-app.UseSwaggerUI();
+app.MapOpenApi();
 app.UseCors();
 app.MapDefaultEndpoints();
 app.MapCartEndpoints();

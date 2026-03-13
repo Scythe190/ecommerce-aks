@@ -1,7 +1,7 @@
 namespace EShop.Contracts.DTOs;
 
 public record InventoryDto(
-    Guid ProductId,
+    string ProductId,
     int QuantityAvailable,
     int QuantityReserved,
     DateTime LastUpdated);
@@ -13,5 +13,5 @@ public record ReserveStockDto(
     List<ReserveStockItemDto> Items);
 
 public record ReserveStockItemDto(
-    Guid ProductId,
+    string ProductId,
     int Quantity);

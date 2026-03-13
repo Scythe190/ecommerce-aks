@@ -7,20 +7,29 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddServiceDefaults();
 
-builder.Services.AddSingleton(sp =>
-{
-    var endpoint = builder.Configuration["CosmosDb:Endpoint"] ?? "https://localhost:8081";
-    var key = builder.Configuration["CosmosDb:Key"] ?? "";
-    return new CosmosClient(endpoint, key, new CosmosClientOptions
-    {
-        SerializerOptions = new CosmosSerializationOptions
-        {
-            PropertyNamingPolicy = CosmosPropertyNamingPolicy.CamelCase
-        }
-    });
-});
+var useInMemory = string.Equals(builder.Configuration["CosmosDb:UseInMemory"], "true", StringComparison.OrdinalIgnoreCase);
 
-builder.Services.AddSingleton<CatalogRepository>();
+if (useInMemory)
+{
+    builder.Services.AddSingleton<ICatalogRepository, InMemoryCatalogRepository>();
+}
+else
+{
+    builder.Services.AddSingleton(sp =>
+    {
+        var endpoint = builder.Configuration["CosmosDb:Endpoint"] ?? "https://localhost:8081";
+        var key = builder.Configuration["CosmosDb:Key"] ?? "";
+        return new CosmosClient(endpoint, key, new CosmosClientOptions
+        {
+            SerializerOptions = new CosmosSerializationOptions
+            {
+                PropertyNamingPolicy = CosmosPropertyNamingPolicy.CamelCase
+            }
+        });
+    });
+    builder.Services.AddSingleton<ICatalogRepository, CatalogRepository>();
+}
+
 builder.Services.AddSingleton<CachedCatalogRepository>();
 
 builder.Services.AddStackExchangeRedisCache(options =>
@@ -29,8 +38,7 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.InstanceName = "catalog:";
 });
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddOpenApi();
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
@@ -38,8 +46,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-app.UseSwagger();
-app.UseSwaggerUI();
+app.MapOpenApi();
 app.UseCors();
 app.MapDefaultEndpoints();
 app.MapCatalogEndpoints();

@@ -9,7 +9,7 @@ public record OrderDto(
     DateTime CreatedAt);
 
 public record OrderItemDto(
-    Guid ProductId,
+    string ProductId,
     string ProductName,
     decimal UnitPrice,
     int Quantity);

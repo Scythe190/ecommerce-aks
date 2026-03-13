@@ -1,13 +1,17 @@
-using Azure.Messaging.ServiceBus;
 using EShop.NotificationWorker.Workers;
+using EShop.Contracts.Messaging;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-builder.Services.AddSingleton(sp =>
+if (builder.Configuration.GetValue<bool>("ServiceBus:UseInMemory"))
+{
+    builder.Services.AddSingleton<IMessageBus, InMemoryMessageBus>();
+}
+else
 {
     var connectionString = builder.Configuration["ServiceBus:ConnectionString"] ?? "";
-    return new ServiceBusClient(connectionString);
-});
+    builder.Services.AddSingleton<IMessageBus>(new ServiceBusMessageBus(connectionString));
+}
 
 builder.Services.AddHostedService<NotificationHandler>();
 

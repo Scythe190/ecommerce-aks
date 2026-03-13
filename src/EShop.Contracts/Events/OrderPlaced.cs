@@ -8,7 +8,7 @@ public record OrderPlaced(
     DateTime PlacedAt);
 
 public record OrderPlacedItem(
-    Guid ProductId,
+    string ProductId,
     string ProductName,
     decimal UnitPrice,
     int Quantity);

@@ -6,14 +6,14 @@ namespace EShop.CatalogApi.Services;
 
 public class CachedCatalogRepository
 {
-    private readonly CatalogRepository _inner;
+    private readonly ICatalogRepository _inner;
     private readonly IDistributedCache _cache;
     private static readonly DistributedCacheEntryOptions CacheOptions = new()
     {
         AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
     };
 
-    public CachedCatalogRepository(CatalogRepository inner, IDistributedCache cache)
+    public CachedCatalogRepository(ICatalogRepository inner, IDistributedCache cache)
     {
         _inner = inner;
         _cache = cache;

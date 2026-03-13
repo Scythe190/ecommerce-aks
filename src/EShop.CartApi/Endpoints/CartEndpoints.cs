@@ -56,7 +56,7 @@ public static class CartEndpoints
             var orderApiUrl = config["Services:OrderApi"] ?? "http://order-api:8080";
             var createOrder = new CreateOrderDto(
                 dto.CustomerEmail,
-                cart.Items.Select(i => new OrderItemDto(Guid.Parse(i.ProductId), i.ProductName, i.UnitPrice, i.Quantity)).ToList()
+                cart.Items.Select(i => new OrderItemDto(i.ProductId, i.ProductName, i.UnitPrice, i.Quantity)).ToList()
             );
 
             var response = await httpClient.PostAsJsonAsync($"{orderApiUrl}/api/orders", createOrder);

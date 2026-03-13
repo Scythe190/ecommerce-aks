@@ -11,14 +11,14 @@ public static class InventoryEndpoints
     {
         var group = app.MapGroup("/api/inventory");
 
-        group.MapGet("/{productId:guid}", async (InventoryDbContext db, Guid productId) =>
+        group.MapGet("/{productId}", async (InventoryDbContext db, string productId) =>
         {
             var item = await db.InventoryItems.FirstOrDefaultAsync(i => i.ProductId == productId);
             if (item is null) return Results.NotFound();
             return Results.Ok(new InventoryDto(item.ProductId, item.QuantityAvailable, item.QuantityReserved, item.LastUpdated));
         });
 
-        group.MapPost("/{productId:guid}", async (InventoryDbContext db, Guid productId, SetStockDto dto) =>
+        group.MapPost("/{productId}", async (InventoryDbContext db, string productId, SetStockDto dto) =>
         {
             var item = await db.InventoryItems.FirstOrDefaultAsync(i => i.ProductId == productId);
             if (item is null)

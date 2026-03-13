@@ -75,7 +75,7 @@ services:
       - "5004:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__OrdersDb: "Server=sqlserver,1433;Database=eshop-orders;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=true"
+      ConnectionStrings__OrdersDb: "Server=sqlserver,1433;Database=eshop-payments;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=true"
       ServiceBus__UseInMemory: "true"
     depends_on:
       sqlserver:

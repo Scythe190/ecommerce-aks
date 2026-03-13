@@ -3,7 +3,7 @@ using EShop.CatalogApi.Models;
 
 namespace EShop.CatalogApi.Services;
 
-public class CatalogRepository
+public class CatalogRepository : ICatalogRepository
 {
     private readonly Container _productsContainer;
     private readonly Container _categoriesContainer;

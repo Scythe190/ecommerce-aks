@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using EShop.OrderApi.Data;
 using EShop.OrderApi.Endpoints;
 using EShop.OrderApi.Services;
+using EShop.Contracts.Messaging;
 using EShop.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,11 +12,19 @@ builder.Services.AddServiceDefaults();
 builder.Services.AddDbContext<OrderDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("OrdersDb")));
 
-builder.Services.AddSingleton<ServiceBusPublisher>();
+if (builder.Configuration.GetValue<bool>("ServiceBus:UseInMemory"))
+{
+    builder.Services.AddSingleton<IMessageBus, InMemoryMessageBus>();
+}
+else
+{
+    var connectionString = builder.Configuration["ServiceBus:ConnectionString"] ?? "";
+    builder.Services.AddSingleton<IMessageBus>(new ServiceBusMessageBus(connectionString));
+}
+
 builder.Services.AddScoped<OrderService>();
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddOpenApi();
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
@@ -27,11 +36,11 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<OrderDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    try { await db.Database.EnsureCreatedAsync(); }
+    catch (Exception ex) { app.Logger.LogWarning(ex, "Database creation skipped (may already exist)"); }
 }
 
-app.UseSwagger();
-app.UseSwaggerUI();
+app.MapOpenApi();
 app.UseCors();
 app.MapDefaultEndpoints();
 app.MapOrderEndpoints();

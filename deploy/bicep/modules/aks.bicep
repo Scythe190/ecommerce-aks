@@ -26,7 +26,7 @@ resource aksCluster 'Microsoft.ContainerService/managedClusters@2024-01-01' = {
   }
   properties: {
     dnsPrefix: '${prefix}-${environment}'
-    kubernetesVersion: '1.29'
+    kubernetesVersion: '1.33'
     enableRBAC: true
     aadProfile: {
       managed: true
